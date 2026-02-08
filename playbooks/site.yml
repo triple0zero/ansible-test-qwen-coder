@@ -1,0 +1,6 @@
+---
+- name: Configure infrastructure with Gefest
+  hosts: all
+  become: yes
+  roles:
+    - role: gefest_module

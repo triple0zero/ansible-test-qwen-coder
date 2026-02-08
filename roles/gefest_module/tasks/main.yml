@@ -1,0 +1,28 @@
+---
+# tasks file for gefest_module
+- name: Ensure basic system preparation
+  package:
+    name:
+      - curl
+      - wget
+      - vim
+      - git
+    state: present
+  become: yes
+
+- name: Create application directory
+  file:
+    path: /opt/gefest_app
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  become: yes
+
+- name: Configure system settings
+  sysctl:
+    name: vm.swappiness
+    value: '10'
+    state: present
+    reload: yes
+  become: yes

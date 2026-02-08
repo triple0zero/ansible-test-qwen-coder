@@ -1,0 +1,7 @@
+---
+# handlers file for gefest_module
+- name: restart systemd-sysctl
+  systemd:
+    name: systemd-sysctl
+    state: restarted
+  become: yes

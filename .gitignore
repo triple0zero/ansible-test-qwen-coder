@@ -1,2 +1,36 @@
-.idea
-*.iml
+```
+# Ansible specific ignores
+*.retry
+.vault_pass
+*.log
+
+# Dependencies and build artifacts
+roles/gefest_module/files/
+roles/gefest_module/templates/
+
+# Environment and cache
+.vagrant/
+.terraform/
+.yarn-cache/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.retry
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+*~
+.DS_Store
+Thumbs.db
+
+# Configuration backups
+ansible.cfg.bak
+inventory/*.bak
+playbooks/*.bak
+```

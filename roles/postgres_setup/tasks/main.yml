@@ -1,0 +1,109 @@
+---
+# tasks file for postgres_setup
+- name: Load PostgreSQL configuration
+  include_vars:
+    file: "{{ playbook_dir }}/../../configs/postgres_config.yml"
+
+- name: Create PostgreSQL directories
+  file:
+    path: "{{ item }}"
+    state: directory
+    owner: postgres
+    group: postgres
+    mode: '0700'
+  become: yes
+  loop:
+    - "{{ postgres_data_directory }}"
+    - "{{ postgres_config_directory }}"
+
+- name: Copy PostgreSQL binaries from local filesystem
+  copy:
+    src: "{{ postgres_package_path }}"
+    dest: "/tmp/postgresql-{{ postgres_version }}.tar.gz"
+    mode: '0644'
+  become: yes
+  register: postgres_binary_copy
+
+- name: Extract PostgreSQL archive
+  unarchive:
+    src: "/tmp/postgresql-{{ postgres_version }}.tar.gz"
+    dest: "/usr/local/src/"
+    remote_src: yes
+  become: yes
+  when: postgres_binary_copy.changed
+
+- name: Install PostgreSQL dependencies
+  package:
+    name:
+      - gcc
+      - make
+      - libreadline-dev
+      - zlib1g-dev
+      - flex
+      - bison
+      - libxml2-dev
+      - libxslt1-dev
+      - libssl-dev
+      - libyaml-dev
+      - libffi-dev
+    state: present
+  become: yes
+
+- name: Build and install PostgreSQL from source
+  shell: |
+    cd /usr/local/src/postgresql-{{ postgres_version }}
+    ./configure --prefix=/usr/local/postgresql-{{ postgres_version }}
+    make && make install
+  become: yes
+  when: postgres_binary_copy.changed
+  args:
+    creates: "/usr/local/postgresql-{{ postgres_version }}"
+
+- name: Create PostgreSQL user
+  user:
+    name: postgres
+    system: yes
+    home: "{{ postgres_data_directory }}"
+    shell: /bin/bash
+  become: yes
+
+- name: Initialize PostgreSQL database
+  shell: |
+    /usr/local/postgresql-{{ postgres_version }}/bin/initdb -D {{ postgres_data_directory }} -E {{ postgres_encoding }} --locale={{ postgres_locale }}
+  become: yes
+  become_user: postgres
+  args:
+    creates: "{{ postgres_data_directory }}/postgresql.conf"
+
+- name: Configure PostgreSQL settings
+  template:
+    src: postgresql.conf.j2
+    dest: "{{ postgres_config_directory }}/postgresql.conf"
+    owner: postgres
+    group: postgres
+    mode: '0644'
+  become: yes
+
+- name: Configure pg_hba.conf
+  template:
+    src: pg_hba.conf.j2
+    dest: "{{ postgres_config_directory }}/pg_hba.conf"
+    owner: postgres
+    group: postgres
+    mode: '0644'
+  become: yes
+
+- name: Create systemd service for PostgreSQL
+  template:
+    src: postgresql.service.j2
+    dest: "/etc/systemd/system/postgresql-{{ postgres_version }}.service"
+    mode: '0644'
+  become: yes
+
+- name: Enable and start PostgreSQL service
+  systemd:
+    name: "postgresql-{{ postgres_version }}.service"
+    daemon_reload: yes
+    enabled: yes
+    state: started
+  become: yes
