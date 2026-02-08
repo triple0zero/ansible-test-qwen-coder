@@ -1,0 +1,6 @@
+---
+- name: Deploy PostgreSQL with Gefest
+  hosts: databases
+  become: yes
+  roles:
+    - role: postgres_setup

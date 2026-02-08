@@ -1,0 +1,17 @@
+[Unit]
+Description=PostgreSQL {{ postgres_version }} database server
+Documentation=https://www.postgresql.org/docs/{{ postgres_version }}/static/
+After=network.target
+
+[Service]
+Type=notify
+User=postgres
+Group=postgres
+ExecStart=/usr/local/postgresql-{{ postgres_version }}/bin/postgres -D {{ postgres_data_directory }}
+ExecReload=/bin/kill -HUP $MAINPID
+KillMode=mixed
+KillSignal=SIGINT
+TimeoutSec=0
+
+[Install]
+WantedBy=multi-user.target

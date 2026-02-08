@@ -1,0 +1,42 @@
+# -----------------------------
+# PostgreSQL configuration file
+# -----------------------------
+
+# CONNECTION SETTINGS
+listen_addresses = '*'
+port = {{ postgres_port }}
+max_connections = {{ postgres_max_connections }}
+
+# RESOURCE USAGE (except WAL)
+shared_buffers = {{ postgres_shared_buffers }}
+effective_cache_size = {{ postgres_effective_cache_size }}
+maintenance_work_mem = {{ postgres_maintenance_work_mem }}
+work_mem = {{ postgres_work_mem }}
+
+# WRITE AHEAD LOG
+wal_buffers = {{ postgres_wal_buffers }}
+checkpoint_completion_target = {{ postgres_checkpoint_completion_target }}
+min_wal_size = {{ postgres_min_wal_size }}
+max_wal_size = {{ postgres_max_wal_size }}
+
+# REPLICATION
+max_worker_processes = {{ postgres_max_worker_processes }}
+max_parallel_workers = {{ postgres_max_parallel_workers }}
+max_parallel_workers_per_gather = {{ postgres_max_parallel_workers_per_gather }}
+
+# QUERY TUNING
+random_page_cost = {{ postgres_random_page_cost }}
+effective_io_concurrency = {{ postgres_effective_io_concurrency }}
+
+# ERROR REPORTING & LOGGING
+log_timezone = '{{ postgres_timezone }}'
+datestyle = 'iso, mdy'
+timezone = '{{ postgres_timezone }}'
+lc_messages = '{{ postgres_locale }}'
+lc_monetary = '{{ postgres_locale }}'
+lc_numeric = '{{ postgres_locale }}'
+lc_time = '{{ postgres_locale }}'
+
+# ARCHIVING
+archive_mode = {{ postgres_archive_mode }}
+archive_command = '{{ postgres_archive_command }}'
